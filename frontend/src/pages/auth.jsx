@@ -1,0 +1,63 @@
+import React, { useState } from 'react'
+import { useNavigate } from 'react-router-dom';
+import useAdmin from '../hooks/useAdmin';
+import BackButton from "../components/BackButton";
+
+const Auth = () => {
+
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+
+  const navigate = useNavigate();
+  const handleSubmit = async () => {
+    try {
+      await login({ username, password });
+
+      const cookies = document.cookie;
+      console.log(cookies);
+
+      if (cookies.includes("admin_data")) {
+        navigate('/admin');
+      } else {
+        alert("Authentication failed.");
+      }
+    } catch (error) {
+      console.error("Error during login:", error);
+      alert("Login failed. Please try again.");
+    }
+  }
+
+  const { login } = useAdmin();
+
+  return (
+    <div className='auth_input'>
+      <h1>Authentication</h1>
+      <div>
+        <label htmlFor="username">USERNAME</label>
+        <input
+          id="username"
+          className='username'
+          type="text"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+        />
+      </div>
+      <div>
+        <label htmlFor="password">PASSWORD</label>
+        <input
+          id="password"
+          className='password'
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+      </div>
+      <button className='login' onClick={handleSubmit}>Login</button>
+      <div className="back-button">
+        <BackButton />
+      </div>
+    </div>
+  )
+}
+
+export default Auth;
